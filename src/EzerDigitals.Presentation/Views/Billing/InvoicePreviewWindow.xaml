@@ -1,0 +1,53 @@
+<controls:DialogWindow x:Class="EzerDigitals.Presentation.Views.Billing.InvoicePreviewWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+                       xmlns:vm="clr-namespace:EzerDigitals.Presentation.ViewModels.Billing"
+                       Title="{Binding Title}"
+                       Width="960"
+                       Height="900"
+                       MinWidth="700"
+                       MinHeight="500"
+                       d:DataContext="{d:DesignInstance Type=vm:InvoicePreviewViewModel, IsDesignTimeCreatable=False}"
+                       mc:Ignorable="d">
+    <controls:DialogWindow.InputBindings>
+        <KeyBinding Command="{Binding PrintCommand}" Gesture="Ctrl+P" />
+    </controls:DialogWindow.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- The page is shown on a grey "desk", like a print preview. -->
+        <Border Background="#3A3C42">
+            <FlowDocumentScrollViewer Width="830"
+                                      HorizontalAlignment="Center"
+                                      Background="White"
+                                      Document="{Binding Document, Converter={StaticResource InvoiceDocumentToFlowDocument}}"
+                                      IsToolBarVisible="False"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Zoom="100" />
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DialogFooterStyle}">
+            <Grid>
+                <TextBlock VerticalAlignment="Center"
+                           Style="{StaticResource CaptionTextStyle}"
+                           Text="Tip: choose “Microsoft Print to PDF” in the print dialog to save the invoice as a PDF." />
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button MinWidth="110" Margin="0,0,10,0" Command="{Binding CloseCommand}" Content="Close" />
+                    <Button MinWidth="110" AutomationProperties.Name="Print" Command="{Binding PrintCommand}" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Print (Ctrl+P)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0" Style="{StaticResource IconTextStyle}" Text="&#xE749;" />
+                            <TextBlock Text="Print" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</controls:DialogWindow>

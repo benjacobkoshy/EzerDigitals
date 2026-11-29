@@ -1,0 +1,105 @@
+<UserControl x:Class="EzerDigitals.Presentation.Views.Customers.CustomerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+             xmlns:vm="clr-namespace:EzerDigitals.Presentation.ViewModels.Customers"
+             d:DataContext="{d:DesignInstance Type=vm:CustomerViewModel, IsDesignTimeCreatable=False}"
+             d:DesignHeight="700"
+             d:DesignWidth="1100"
+             mc:Ignorable="d">
+    <UserControl.InputBindings>
+        <KeyBinding Command="{Binding NewCustomerCommand}" Gesture="Ctrl+N" />
+        <KeyBinding Command="{Binding RefreshCommand}" Gesture="F5" />
+    </UserControl.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeader Title="Customers" Subtitle="Customer records and contact details">
+            <StackPanel Orientation="Horizontal">
+                <Button Margin="0,0,8,0"
+                        AutomationProperties.Name="Refresh"
+                        Command="{Binding RefreshCommand}"
+                        Content="&#xE72C;"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTip="Refresh (F5)" />
+                <Button Margin="0,0,8,0" AutomationProperties.Name="Export CSV" Command="{Binding ExportCommand}" ToolTip="Export the customers shown (all pages) to a CSV file for Excel">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,8,0" FontSize="13" Style="{StaticResource IconTextStyle}" Text="&#xEDE1;" />
+                        <TextBlock Text="Export CSV" />
+                    </StackPanel>
+                </Button>
+                <Button AutomationProperties.Name="New Customer" Command="{Binding NewCustomerCommand}" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Add a customer (Ctrl+N)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource IconTextStyle}" Text="&#xE710;" />
+                        <TextBlock Text="New Customer" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </controls:PageHeader>
+
+        <TextBox Grid.Row="1"
+                 Width="360"
+                 Margin="0,0,0,12"
+                 HorizontalAlignment="Left"
+                 AutomationProperties.Name="Search customers"
+                 Style="{StaticResource SearchTextBoxStyle}"
+                 Tag="Search by name, customer ID or mobile"
+                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+        <Border Grid.Row="2" Padding="0" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <DataGrid controls:DataGridBehaviors.RowDoubleClickCommand="{Binding EditCustomerCommand}"
+                          AutomationProperties.Name="Customers"
+                          BorderThickness="0"
+                          IsReadOnly="True"
+                          ItemsSource="{Binding Customers}"
+                          SelectedItem="{Binding SelectedCustomer}">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Command="{Binding EditCustomerCommand}" Header="Edit customer" InputGestureText="Enter" Tag="&#xE70F;" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Width="110" Binding="{Binding CustomerCode}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Customer ID" />
+                        <DataGridTextColumn Width="210" Binding="{Binding Name}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Name" />
+                        <DataGridTextColumn Width="130" Binding="{Binding MobileNumber, Converter={StaticResource MobileNumberDisplay}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Mobile Number" />
+                        <DataGridTextColumn Width="140" Binding="{Binding AlternateMobileNumber, Converter={StaticResource MobileNumberDisplay}}" ElementStyle="{StaticResource GridCellMutedTextStyle}" Header="Alternate Mobile" />
+                        <DataGridTextColumn Width="*" MinWidth="200" Binding="{Binding Address}" ElementStyle="{StaticResource GridCellMutedTextStyle}" Header="Address" />
+                        <DataGridTextColumn Width="70" Binding="{Binding JobCount}" ElementStyle="{StaticResource GridCellNumberStyle}" Header="Jobs" />
+                        <DataGridTextColumn Width="130" Binding="{Binding CreatedAt, StringFormat={}{0:dd-MMM-yyyy}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Customer Since" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Border Margin="1,44,1,1" Background="{StaticResource SurfaceBrush}" Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}">
+                    <controls:EmptyState Title="No customers yet" IconGlyph="&#xE716;" Message="Customers are added automatically when you create a job, or you can add one here.">
+                        <Button Command="{Binding NewCustomerCommand}" Content="Add a customer" Style="{StaticResource PrimaryButtonStyle}" />
+                    </controls:EmptyState>
+                </Border>
+                <Border Margin="1,44,1,1" Background="{StaticResource SurfaceBrush}" Visibility="{Binding ShowNoResults, Converter={StaticResource BoolToVisibility}}">
+                    <controls:EmptyState Title="No matching customers" IconGlyph="&#xE721;" Message="No customers match your search." />
+                </Border>
+                <Border Margin="1,44,1,1" Background="{StaticResource SurfaceBrush}" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                    <controls:EmptyState Title="Something went wrong" IconGlyph="&#xE783;" Message="{Binding ErrorMessage}">
+                        <Button Command="{Binding RefreshCommand}" Content="Try again" />
+                    </controls:EmptyState>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="{Binding PageSummary}" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Margin="0,0,8,0" Command="{Binding PreviousPageCommand}" Content="‹ Previous" />
+                <Button Command="{Binding NextPageCommand}" Content="Next ›" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

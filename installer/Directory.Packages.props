@@ -1,0 +1,6 @@
+<Project>
+  <!-- WiX extensions are versioned with the WiX SDK in each .wixproj, so central package management is off here. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

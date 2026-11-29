@@ -1,0 +1,310 @@
+<controls:DialogWindow x:Class="EzerDigitals.Presentation.Views.Jobs.TechnicianJobEditWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+                       xmlns:vm="clr-namespace:EzerDigitals.Presentation.ViewModels.Jobs"
+                       Title="{Binding WindowTitle}"
+                       Width="1000"
+                       Height="860"
+                       MinWidth="780"
+                       MinHeight="600"
+                       d:DataContext="{d:DesignInstance Type=vm:TechnicianJobEditViewModel, IsDesignTimeCreatable=False}"
+                       mc:Ignorable="d">
+    <controls:DialogWindow.Resources>
+        <GridLength x:Key="PartIdColumnWidth">110</GridLength>
+        <GridLength x:Key="PartQtyColumnWidth">70</GridLength>
+        <GridLength x:Key="PartPriceColumnWidth">120</GridLength>
+        <GridLength x:Key="PartTotalColumnWidth">110</GridLength>
+    </controls:DialogWindow.Resources>
+
+    <controls:DialogWindow.InputBindings>
+        <KeyBinding Command="{Binding SaveCommand}" Gesture="Ctrl+S" />
+    </controls:DialogWindow.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,22,28,12" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}">
+
+                <!-- Job ID / date -->
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock FontSize="24" FontWeight="SemiBold">
+                            <Run Foreground="{StaticResource TextSecondaryBrush}" Text="Job ID:" />
+                            <Run Text="{Binding JobNumberDisplay, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Margin="0,4,0,0"
+                                   Foreground="{StaticResource AccentHoverBrush}"
+                                   Text="{Binding CustomerHint}"
+                                   Visibility="{Binding CustomerHint, Converter={StaticResource NotNullToVisibility}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Top" FontSize="18">
+                        <Run Foreground="{StaticResource TextSecondaryBrush}" Text="Date:" />
+                        <Run Text="{Binding JobDate, Mode=OneWay, StringFormat={}{0:dd-MMM-yyyy hh:mm tt}}" />
+                    </TextBlock>
+                </Grid>
+
+                <Border Margin="0,0,0,16"
+                        Style="{StaticResource ErrorBannerStyle}"
+                        Visibility="{Binding LoadError, Converter={StaticResource NotNullToVisibility}}">
+                    <TextBlock Foreground="{StaticResource TextPrimaryBrush}" Text="{Binding LoadError}" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- Customer and job -->
+                <TextBlock Style="{StaticResource CardTitleTextStyle}" Text="Customer &amp; Job" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="1.4*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="1.4*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Customer Name *" />
+                        <TextBox x:Name="CustomerNameBox"
+                                 AutomationProperties.Name="Customer name"
+                                 MaxLength="100"
+                                 Text="{Binding CustomerName, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Mobile Number *" />
+                        <TextBox AutomationProperties.Name="Mobile number"
+                                 MaxLength="16"
+                                 Tag="10-digit mobile"
+                                 Text="{Binding MobileNumber, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4" Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Job Status" />
+                        <ComboBox AutomationProperties.Name="Job status"
+                                  ItemsSource="{Binding Statuses}"
+                                  SelectedItem="{Binding Status}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <controls:JobStatusBadge Status="{Binding}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="5" Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Customer Address" />
+                        <TextBox AutomationProperties.Name="Customer address" MaxLength="300" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Device -->
+                <TextBlock Style="{StaticResource CardTitleTextStyle}" Text="Device Information" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Device Category" />
+                        <ComboBox AutomationProperties.Name="Device category"
+                                  IsEditable="True"
+                                  ItemsSource="{Binding DeviceCategories}"
+                                  Text="{Binding DeviceCategory, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Brand" />
+                        <TextBox AutomationProperties.Name="Brand" MaxLength="100" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Model" />
+                        <TextBox AutomationProperties.Name="Model" MaxLength="100" Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="6" Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Serial Number / IMEI" />
+                        <TextBox AutomationProperties.Name="Serial number or IMEI"
+                                 MaxLength="50"
+                                 Tag="Optional"
+                                 Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Problem / notes -->
+                <StackPanel Margin="{StaticResource FormFieldMargin}">
+                    <TextBlock Style="{StaticResource SectionTitleTextStyle}" Text="Problem Reported *" Margin="0,0,0,8" />
+                    <TextBox Height="96"
+                             AutomationProperties.Name="Problem reported"
+                             MaxLength="2000"
+                             Style="{StaticResource MultilineTextBoxStyle}"
+                             Tag="What does the customer say is wrong with the device?"
+                             Text="{Binding ProblemReported, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Margin="{StaticResource FormFieldMargin}">
+                    <TextBlock Style="{StaticResource SectionTitleTextStyle}" Text="Service Notes" Margin="0,0,0,8" />
+                    <TextBox Height="96"
+                             AutomationProperties.Name="Service notes"
+                             MaxLength="4000"
+                             Style="{StaticResource MultilineTextBoxStyle}"
+                             Tag="Technician observations, diagnosis and repair details"
+                             Text="{Binding ServiceNotes, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <!-- Parts -->
+                <Grid Margin="0,0,0,8">
+                    <TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitleTextStyle}" Text="Parts" />
+                    <Button HorizontalAlignment="Right" AutomationProperties.Name="Add Part" Command="{Binding AddPartCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource IconTextStyle}" Text="&#xE710;" />
+                            <TextBlock Text="Add Part" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!--
+                    Parts are entered in real input boxes (not grid cells) so it is obvious where to type.
+                    Tab moves through the fields; Add Part puts the cursor in the new row's Part Name.
+                -->
+                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
+                    <StackPanel>
+                        <Border Padding="10,8" Background="{StaticResource SurfaceRaisedBrush}" CornerRadius="8,8,0,0">
+                            <Grid TextElement.Foreground="{StaticResource TextSecondaryBrush}" TextElement.FontWeight="SemiBold">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource PartIdColumnWidth}" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="{StaticResource PartQtyColumnWidth}" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="{StaticResource PartPriceColumnWidth}" />
+                                    <ColumnDefinition Width="{StaticResource PartTotalColumnWidth}" />
+                                    <ColumnDefinition Width="44" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Margin="4,0" Text="Part ID" />
+                                <TextBlock Grid.Column="1" Margin="4,0" Text="Part Name *" />
+                                <TextBlock Grid.Column="2" Margin="4,0" Text="Qty *" />
+                                <TextBlock Grid.Column="3" Margin="4,0" Text="Description" />
+                                <TextBlock Grid.Column="4" Margin="4,0" Text="Unit Price (₹)" />
+                                <TextBlock Grid.Column="5" Margin="4,0" HorizontalAlignment="Right" Text="Total" />
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl AutomationProperties.Name="Parts" Focusable="False" ItemsSource="{Binding Parts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:JobPartRowViewModel}">
+                                    <Grid Margin="10,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="{StaticResource PartIdColumnWidth}" />
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="{StaticResource PartQtyColumnWidth}" />
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="{StaticResource PartPriceColumnWidth}" />
+                                            <ColumnDefinition Width="{StaticResource PartTotalColumnWidth}" />
+                                            <ColumnDefinition Width="44" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Margin="0,0,6,0"
+                                                 AutomationProperties.Name="Part ID"
+                                                 MaxLength="30"
+                                                 Style="{StaticResource RowInputTextBoxStyle}"
+                                                 Tag="Optional"
+                                                 Text="{Binding PartCode, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="1"
+                                                 Margin="0,0,6,0"
+                                                 controls:FocusBehavior.FocusOnLoad="{Binding IsNewRow}"
+                                                 AutomationProperties.Name="Part name"
+                                                 MaxLength="100"
+                                                 Style="{StaticResource RowInputTextBoxStyle}"
+                                                 Tag="e.g. Display assembly"
+                                                 Text="{Binding PartName, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="2"
+                                                 Margin="0,0,6,0"
+                                                 AutomationProperties.Name="Quantity"
+                                                 Style="{StaticResource RowNumberTextBoxStyle}"
+                                                 Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="3"
+                                                 Margin="0,0,6,0"
+                                                 AutomationProperties.Name="Part description"
+                                                 MaxLength="500"
+                                                 Style="{StaticResource RowInputTextBoxStyle}"
+                                                 Tag="Optional"
+                                                 Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="4"
+                                                 Margin="0,0,6,0"
+                                                 AutomationProperties.Name="Unit price"
+                                                 Style="{StaticResource RowNumberTextBoxStyle}"
+                                                 Text="{Binding UnitPrice, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:0.00}}" />
+                                        <TextBlock Grid.Column="5"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="SemiBold"
+                                                   Text="{Binding LineTotal, StringFormat=C}" />
+                                        <Button Grid.Column="6"
+                                                Width="30"
+                                                Height="30"
+                                                HorizontalAlignment="Right"
+                                                AutomationProperties.Name="Remove part"
+                                                Command="{Binding DataContext.RemovePartCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Content="&#xE74D;"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                ToolTip="Remove part" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Margin="12,14"
+                                   Style="{StaticResource CaptionTextStyle}"
+                                   Text="No parts yet. Click “Add Part” to add a spare part used on this job."
+                                   Visibility="{Binding Parts.Count, Converter={StaticResource ZeroToVisibility}}" />
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="0,10,0,0">
+                    <TextBlock Style="{StaticResource CaptionTextStyle}" Text="Quantity must be at least 1. Prices are in rupees; leave Part ID and Description blank if not needed." />
+                    <TextBlock HorizontalAlignment="Right" FontSize="16">
+                        <Run Foreground="{StaticResource TextSecondaryBrush}" Text="Parts Total:" />
+                        <Run FontWeight="SemiBold" Text="{Binding PartsTotal, Mode=OneWay, StringFormat=C}" />
+                    </TextBlock>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <Border Grid.Row="1" Style="{StaticResource DialogFooterStyle}">
+            <Grid>
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <Border Style="{StaticResource SuccessBannerStyle}" Visibility="{Binding StatusMessage, Converter={StaticResource NotNullToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0" Foreground="{StaticResource SuccessBrush}" Style="{StaticResource IconTextStyle}" Text="&#xE73E;" />
+                            <TextBlock Text="{Binding StatusMessage}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="Loading job…" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="Saving…" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button MinWidth="110" Margin="0,0,10,0" Command="{Binding SaveCommand}" Content="_Save" ToolTip="Save and keep editing (Ctrl+S)" />
+                    <Button MinWidth="110" Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="False" ToolTip="Close without saving (Esc)" />
+                    <Button MinWidth="110" Command="{Binding SubmitCommand}" Content="Su_bmit" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Save and close" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</controls:DialogWindow>

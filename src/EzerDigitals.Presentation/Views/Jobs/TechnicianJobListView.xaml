@@ -1,0 +1,169 @@
+<UserControl x:Class="EzerDigitals.Presentation.Views.Jobs.TechnicianJobListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+             xmlns:vm="clr-namespace:EzerDigitals.Presentation.ViewModels.Jobs"
+             d:DataContext="{d:DesignInstance Type=vm:TechnicianJobListViewModel, IsDesignTimeCreatable=False}"
+             d:DesignHeight="700"
+             d:DesignWidth="1100"
+             mc:Ignorable="d">
+    <UserControl.InputBindings>
+        <KeyBinding Command="{Binding NewJobCommand}" Gesture="Ctrl+N" />
+        <KeyBinding Command="{Binding RefreshCommand}" Gesture="F5" />
+    </UserControl.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeader Title="Technician Job Screen" Subtitle="Track every device received for service">
+            <StackPanel Orientation="Horizontal">
+                <Button Margin="0,0,8,0"
+                        AutomationProperties.Name="Refresh"
+                        Command="{Binding RefreshCommand}"
+                        Content="&#xE72C;"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTip="Refresh (F5)" />
+                <Button Margin="0,0,8,0" AutomationProperties.Name="Export CSV" Command="{Binding ExportCommand}" ToolTip="Export the jobs matching the current search and filters (all pages) to a CSV file for Excel">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,8,0" FontSize="13" Style="{StaticResource IconTextStyle}" Text="&#xEDE1;" />
+                        <TextBlock Text="Export CSV" />
+                    </StackPanel>
+                </Button>
+                <Button AutomationProperties.Name="New Job" Command="{Binding NewJobCommand}" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Create a new job (Ctrl+N)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource IconTextStyle}" Text="&#xE710;" />
+                        <TextBlock Text="New Job" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </controls:PageHeader>
+
+        <!-- Search and status filters -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox VerticalAlignment="Top"
+                     AutomationProperties.Name="Search jobs"
+                     Style="{StaticResource SearchTextBoxStyle}"
+                     Tag="Search by job ID, customer or mobile"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+            <ItemsControl Grid.Column="1"
+                          Margin="16,1,0,0"
+                          AutomationProperties.Name="Filter by status"
+                          Focusable="False"
+                          ItemsSource="{Binding StatusFilters}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:StatusFilterOption}">
+                        <ToggleButton Content="{Binding DisplayName}" IsChecked="{Binding IsSelected}" Style="{StaticResource FilterChipStyle}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Grid.Column="2"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="Clear filters"
+                    Command="{Binding ClearFiltersCommand}"
+                    Content="&#xE894;"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTip="Clear search and filters"
+                    Visibility="{Binding HasActiveFilters, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+
+        <!-- Job grid with loading / empty / error states -->
+        <Border Grid.Row="2" Padding="0" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <DataGrid x:Name="JobsGrid"
+                          controls:DataGridBehaviors.RowDoubleClickCommand="{Binding OpenJobCommand}"
+                          AutomationProperties.Name="Technician jobs"
+                          BorderThickness="0"
+                          IsReadOnly="True"
+                          ItemsSource="{Binding Jobs}"
+                          SelectedItem="{Binding SelectedJob}">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Command="{Binding OpenJobCommand}" Header="Open" InputGestureText="Enter" Tag="&#xE8A7;" />
+                            <MenuItem Command="{Binding OpenBillingCommand}" Header="Billing…" Tag="&#xE8C7;" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Width="110" Binding="{Binding JobNumber}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Job ID" />
+                        <DataGridTextColumn Width="190" Binding="{Binding CustomerName}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Customer Name" />
+                        <DataGridTemplateColumn Width="180" Header="Job Status">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <controls:JobStatusBadge Status="{Binding Status}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Width="130" Binding="{Binding MobileNumber, Converter={StaticResource MobileNumberDisplay}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Mobile Number" />
+                        <DataGridTextColumn Width="280" MinWidth="160" Binding="{Binding ProblemReported}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Reported Problem" />
+                        <DataGridTextColumn Width="260" MinWidth="140" Binding="{Binding Comments}" ElementStyle="{StaticResource GridCellMutedTextStyle}" Header="Comments" />
+                        <DataGridTextColumn Width="120" Binding="{Binding JobDate, StringFormat={}{0:dd-MMM-yyyy}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Date" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Border Margin="1,44,1,1"
+                        Background="{StaticResource SurfaceBrush}"
+                        Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}">
+                    <controls:EmptyState Title="No technician jobs yet" IconGlyph="&#xE90F;" Message="When a customer brings in a device, create a job to start tracking it.">
+                        <Button Command="{Binding NewJobCommand}" Content="Create the first job" Style="{StaticResource PrimaryButtonStyle}" />
+                    </controls:EmptyState>
+                </Border>
+
+                <Border Margin="1,44,1,1"
+                        Background="{StaticResource SurfaceBrush}"
+                        Visibility="{Binding ShowNoResults, Converter={StaticResource BoolToVisibility}}">
+                    <controls:EmptyState Title="No matching jobs" IconGlyph="&#xE721;" Message="No jobs match your search or the selected statuses.">
+                        <Button Command="{Binding ClearFiltersCommand}" Content="Clear search and filters" />
+                    </controls:EmptyState>
+                </Border>
+
+                <Border Margin="1,44,1,1"
+                        Background="{StaticResource SurfaceBrush}"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                    <controls:EmptyState Title="Something went wrong" IconGlyph="&#xE783;" Message="{Binding ErrorMessage}">
+                        <Button Command="{Binding RefreshCommand}" Content="Try again" />
+                    </controls:EmptyState>
+                </Border>
+
+                <Border Margin="0,52,0,0"
+                        Padding="14,6"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Background="{StaticResource SurfaceRaisedBrush}"
+                        BorderBrush="{StaticResource BorderStrongBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="Loading jobs…" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Paging -->
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="{Binding PageSummary}" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Margin="0,0,8,0" Command="{Binding PreviousPageCommand}" Content="‹ Previous" />
+                <Button Command="{Binding NextPageCommand}" Content="Next ›" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:EzerDigitals.Presentation.Converters">
+
+    <!-- Shared converter instances available to every view. -->
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <converters:EnumDisplayConverter x:Key="EnumDisplay" />
+    <converters:MobileNumberConverter x:Key="MobileNumberDisplay" />
+    <converters:InverseBooleanConverter x:Key="InverseBoolean" />
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
+    <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
+    <converters:ZeroToVisibilityConverter x:Key="ZeroToVisibility" />
+    <converters:InvoiceDocumentConverter x:Key="InvoiceDocumentToFlowDocument" />
+</ResourceDictionary>

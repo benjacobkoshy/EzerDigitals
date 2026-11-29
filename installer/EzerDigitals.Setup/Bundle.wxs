@@ -1,0 +1,31 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+
+  <!--
+    EzerDigitals-Setup.exe: a single-file installer with the standard WiX wizard
+    (Install → progress → "Launch" button). Running a newer Setup.exe upgrades in place.
+    UpgradeCode must never change.
+  -->
+  <Bundle Name="Ezer Digitals"
+          Manufacturer="Ezer Digitals"
+          Version="!(bind.packageVersion.EzerDigitalsMsi)"
+          UpgradeCode="4A8CF0CE-4D9B-4DFF-806E-DE3F1D577F32"
+          IconSourceFile="$(AppIcon)"
+          DisableModify="yes">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense"
+                                              LicenseFile="License.rtf"
+                                              LogoFile="Logo.png"
+                                              ShowVersion="yes"
+                                              SuppressOptionsUI="yes" />
+    </BootstrapperApplication>
+
+    <!-- Enables the "Launch" button on the final page. -->
+    <Variable Name="LaunchTarget" Value="[ProgramFiles64Folder]Ezer Digitals\EzerDigitals.exe" />
+
+    <Chain>
+      <MsiPackage Id="EzerDigitalsMsi" SourceFile="$(var.EzerDigitals.Setup.Msi.TargetPath)" />
+    </Chain>
+  </Bundle>
+</Wix>

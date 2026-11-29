@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Single entry point for the application theme. App.xaml merges only this file.
+        Each dictionary below merges the dictionaries it depends on, so it also works on its own.
+    -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Colors/Colors.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Metrics.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Typography.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Focus.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Buttons.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Inputs.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/ScrollBars.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Navigation.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Controls.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Converters.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/ComboBox.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/DataGrid.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Chips.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Menus.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Badges.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Windows.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Templates/ViewTemplates.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>
