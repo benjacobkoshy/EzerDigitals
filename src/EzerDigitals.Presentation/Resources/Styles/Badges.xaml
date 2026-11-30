@@ -1,0 +1,130 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+                    xmlns:converters="clr-namespace:EzerDigitals.Presentation.Converters"
+                    xmlns:enums="clr-namespace:EzerDigitals.Core.Enums;assembly=EzerDigitals.Core">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Colors/Colors.xaml" />
+        <ResourceDictionary Source="/EzerDigitals.Presentation;component/Resources/Styles/Typography.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <converters:EnumDisplayConverter x:Key="EnumDisplayConverter" />
+
+    <!-- Job status colours. -->
+    <SolidColorBrush x:Key="StatusNewBrush" Color="#2F6FED" />
+    <SolidColorBrush x:Key="StatusDiagnosingBrush" Color="#8E4EC6" />
+    <SolidColorBrush x:Key="StatusInProgressBrush" Color="#0B84C6" />
+    <SolidColorBrush x:Key="StatusWaitingForPartsBrush" Color="#E8590C" />
+    <SolidColorBrush x:Key="StatusWaitingForApprovalBrush" Color="#F2C318" />
+    <SolidColorBrush x:Key="StatusReadyBrush" Color="#2F9E44" />
+    <SolidColorBrush x:Key="StatusCompletedBrush" Color="#1F7A36" />
+    <SolidColorBrush x:Key="StatusHaltedBrush" Color="#D9363E" />
+    <SolidColorBrush x:Key="StatusCancelledBrush" Color="#6B7280" />
+    <SolidColorBrush x:Key="StatusClosedBrush" Color="#4B5563" />
+    <SolidColorBrush x:Key="StatusDarkTextBrush" Color="#1E1F22" />
+
+    <Style TargetType="controls:JobStatusBadge">
+        <Setter Property="Background" Value="{StaticResource StatusNewBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextOnAccentBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:JobStatusBadge">
+                    <Border Padding="10,3" Background="{TemplateBinding Background}" CornerRadius="11">
+                        <TextBlock FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Text="{Binding Status, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EnumDisplayConverter}}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.Diagnosing}">
+                <Setter Property="Background" Value="{StaticResource StatusDiagnosingBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.InProgress}">
+                <Setter Property="Background" Value="{StaticResource StatusInProgressBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.WaitingForParts}">
+                <Setter Property="Background" Value="{StaticResource StatusWaitingForPartsBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.WaitingForApproval}">
+                <Setter Property="Background" Value="{StaticResource StatusWaitingForApprovalBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource StatusDarkTextBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.Ready}">
+                <Setter Property="Background" Value="{StaticResource StatusReadyBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.Completed}">
+                <Setter Property="Background" Value="{StaticResource StatusCompletedBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.Halted}">
+                <Setter Property="Background" Value="{StaticResource StatusHaltedBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.Cancelled}">
+                <Setter Property="Background" Value="{StaticResource StatusCancelledBrush}" />
+            </Trigger>
+            <Trigger Property="Status" Value="{x:Static enums:JobStatus.Closed}">
+                <Setter Property="Background" Value="{StaticResource StatusClosedBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Invoice status pill used in grids: bind DataContext-relative Status via Tag. -->
+    <Style x:Key="InvoiceStatusBadgeStyle" TargetType="Border">
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Background" Value="{StaticResource StatusCancelledBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:InvoiceStatus.Issued}">
+                <Setter Property="Background" Value="{StaticResource StatusReadyBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Payment status pill: red Unpaid, orange Partially Paid, green Paid. Hidden for drafts. -->
+    <Style x:Key="PaymentStatusBadgeStyle" TargetType="Border">
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Background" Value="{StaticResource StatusHaltedBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding PaymentStatus}" Value="{x:Static enums:PaymentStatus.PartiallyPaid}">
+                <Setter Property="Background" Value="{StaticResource StatusWaitingForPartsBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding PaymentStatus}" Value="{x:Static enums:PaymentStatus.Paid}">
+                <Setter Property="Background" Value="{StaticResource StatusReadyBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="{x:Static enums:InvoiceStatus.Draft}">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Slim bar used for the status breakdown on the dashboard. -->
+    <Style x:Key="SlimProgressBarStyle" TargetType="ProgressBar">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{StaticResource SurfaceRaisedBrush}" CornerRadius="4" />
+                        <Border x:Name="PART_Indicator"
+                                HorizontalAlignment="Left"
+                                Background="{TemplateBinding Foreground}"
+                                CornerRadius="4" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,176 @@
+<UserControl x:Class="EzerDigitals.Presentation.Views.Dashboard.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+             xmlns:vm="clr-namespace:EzerDigitals.Presentation.ViewModels.Dashboard"
+             d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel, IsDesignTimeCreatable=False}"
+             d:DesignHeight="760"
+             d:DesignWidth="1100"
+             mc:Ignorable="d">
+    <UserControl.InputBindings>
+        <KeyBinding Command="{Binding NewJobCommand}" Gesture="Ctrl+N" />
+        <KeyBinding Command="{Binding RefreshCommand}" Gesture="F5" />
+    </UserControl.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeader Title="{Binding Greeting}" Subtitle="{Binding TodayText}">
+            <StackPanel Orientation="Horizontal">
+                <Button Margin="0,0,8,0"
+                        AutomationProperties.Name="Refresh"
+                        Command="{Binding RefreshCommand}"
+                        Content="&#xE72C;"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTip="Refresh (F5)" />
+                <Button AutomationProperties.Name="New Job" Command="{Binding NewJobCommand}" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Create a new job (Ctrl+N)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource IconTextStyle}" Text="&#xE710;" />
+                        <TextBlock Text="New Job" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </controls:PageHeader>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Margin="0,0,0,16" Style="{StaticResource ErrorBannerStyle}" Visibility="{Binding ErrorMessage, Converter={StaticResource NotNullToVisibility}}">
+                    <Grid>
+                        <TextBlock VerticalAlignment="Center" Text="{Binding ErrorMessage}" />
+                        <Button HorizontalAlignment="Right" Command="{Binding RefreshCommand}" Content="Try again" />
+                    </Grid>
+                </Border>
+
+                <!-- Key figures -->
+                <UniformGrid Margin="0,0,-12,4" Columns="4">
+                    <controls:StatCard Title="Total Jobs" Accent="{StaticResource StatusNewBrush}" Caption="All jobs recorded" IconGlyph="&#xE90F;" Value="{Binding Summary.TotalJobs, FallbackValue='–'}" />
+                    <controls:StatCard Title="New Jobs" Accent="{StaticResource StatusDiagnosingBrush}" Caption="Not started yet" IconGlyph="&#xE7C3;" Value="{Binding Summary.NewJobs, FallbackValue='–'}" />
+                    <controls:StatCard Title="In Progress" Accent="{StaticResource StatusInProgressBrush}" Caption="Diagnosing or repairing" IconGlyph="&#xE7EE;" Value="{Binding Summary.InProgressJobs, FallbackValue='–'}" />
+                    <controls:StatCard Title="Pending Jobs" Accent="{StaticResource StatusWaitingForPartsBrush}" Caption="Still with the workshop" IconGlyph="&#xE823;" Value="{Binding Summary.PendingJobs, FallbackValue='–'}" />
+                    <controls:StatCard Title="Ready for Pickup" Accent="{StaticResource StatusReadyBrush}" Caption="Waiting for the customer" IconGlyph="&#xE73E;" Value="{Binding Summary.ReadyJobs, FallbackValue='–'}" />
+                    <controls:StatCard Title="Completed Jobs" Accent="{StaticResource StatusCompletedBrush}" Caption="Completed or closed" IconGlyph="&#xE930;" Value="{Binding Summary.CompletedJobs, FallbackValue='–'}" />
+                    <controls:StatCard Title="Today's Billing"
+                                       Accent="{StaticResource AccentBrush}"
+                                       Caption="{Binding Summary.InvoicesToday, StringFormat={}{0} invoice(s) generated today, FallbackValue=' '}"
+                                       IconGlyph="&#xE8C7;"
+                                       Value="{Binding Summary.RevenueToday, StringFormat=C, FallbackValue='–'}" />
+                    <controls:StatCard Title="This Month's Billing"
+                                       Accent="{StaticResource StatusClosedBrush}"
+                                       Caption="Generated invoices this month"
+                                       IconGlyph="&#xE787;"
+                                       Value="{Binding Summary.RevenueThisMonth, StringFormat=C, FallbackValue='–'}" />
+                </UniformGrid>
+
+                <!-- First-run empty state -->
+                <Border Style="{StaticResource CardBorderStyle}" Visibility="{Binding HasNoJobs, Converter={StaticResource BoolToVisibility}}">
+                    <controls:EmptyState Title="Welcome to Ezer Digitals"
+                                         Margin="0,24"
+                                         IconGlyph="&#xE90F;"
+                                         Message="There are no jobs yet. Create a job when a customer brings in a device, and this dashboard will fill up with your shop's activity.">
+                        <Button Command="{Binding NewJobCommand}" Content="Create the first job" Style="{StaticResource PrimaryButtonStyle}" />
+                    </controls:EmptyState>
+                </Border>
+
+                <Grid Visibility="{Binding HasData, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" MinWidth="280" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Recent jobs -->
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Style="{StaticResource CardTitleTextStyle}" Text="Recent Jobs" />
+                                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding GoToJobsCommand}" Content="View all jobs ›" />
+                            </Grid>
+                            <DataGrid controls:DataGridBehaviors.RowDoubleClickCommand="{Binding OpenJobCommand}"
+                                      AutomationProperties.Name="Recent jobs"
+                                      IsReadOnly="True"
+                                      ItemsSource="{Binding Summary.RecentJobs}"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                      ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Width="100" Binding="{Binding JobNumber}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Job ID" />
+                                    <DataGridTextColumn Width="*" MinWidth="120" Binding="{Binding CustomerName}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Customer" />
+                                    <DataGridTemplateColumn Width="170" Header="Status">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <controls:JobStatusBadge Status="{Binding Status}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Width="1.3*" MinWidth="120" Binding="{Binding ProblemReported}" ElementStyle="{StaticResource GridCellMutedTextStyle}" Header="Problem" />
+                                    <DataGridTextColumn Width="110" Binding="{Binding JobDate, StringFormat={}{0:dd-MMM-yyyy}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Date" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Margin="0,8,0,0" Style="{StaticResource CaptionTextStyle}" Text="Double-click a job to open it." />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="2">
+                        <!-- Billing shortcuts -->
+                        <Border Margin="0,0,0,16" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource CardTitleTextStyle}" Text="Billing" />
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Jobs awaiting billing" />
+                                    <TextBlock HorizontalAlignment="Right" FontSize="18" FontWeight="SemiBold" Text="{Binding Summary.JobsAwaitingBilling}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Draft bills" />
+                                    <TextBlock HorizontalAlignment="Right" FontSize="18" FontWeight="SemiBold" Text="{Binding Summary.DraftInvoices}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Unpaid bills" />
+                                        <TextBlock Style="{StaticResource CaptionTextStyle}" Text="{Binding Summary.UnpaidInvoices, StringFormat={}{0} bill(s) with a balance due}" />
+                                    </StackPanel>
+                                    <TextBlock HorizontalAlignment="Right" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" Text="{Binding Summary.OutstandingAmount, StringFormat=C}" />
+                                </Grid>
+                                <Button HorizontalAlignment="Stretch" Command="{Binding GoToBillingCommand}" Content="Go to Billing ›" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Status breakdown -->
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource CardTitleTextStyle}" Text="Jobs by Status" />
+                                <ItemsControl Focusable="False" ItemsSource="{Binding StatusBreakdown}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:StatusBreakdownItem}">
+                                            <Grid Margin="0,0,0,12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Text="{Binding Status, Converter={StaticResource EnumDisplay}}" />
+                                                <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding Count}" />
+                                                <ProgressBar Grid.Row="1"
+                                                             Grid.ColumnSpan="2"
+                                                             Margin="0,5,0,0"
+                                                             Maximum="100"
+                                                             Style="{StaticResource SlimProgressBarStyle}"
+                                                             Value="{Binding Percent, Mode=OneWay}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

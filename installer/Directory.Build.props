@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Installer projects are WiX, not C#. This file stops the repository-wide C# settings
+    (../Directory.Build.props) from applying here.
+  -->
+  <PropertyGroup>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</RepositoryRoot>
+    <AppPublishDir Condition="'$(AppPublishDir)' == ''">$(RepositoryRoot)\artifacts\publish\</AppPublishDir>
+    <AppIconPath>$(RepositoryRoot)\src\EzerDigitals.App\Assets\EzerDigitals.ico</AppIconPath>
+    <OutputPath>$(RepositoryRoot)\artifacts\installer\</OutputPath>
+    <InstallerPlatform>x64</InstallerPlatform>
+  </PropertyGroup>
+</Project>

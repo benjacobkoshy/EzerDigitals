@@ -1,0 +1,79 @@
+<controls:DialogWindow x:Class="EzerDigitals.Presentation.Views.Customers.CustomerEditWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+                       xmlns:vm="clr-namespace:EzerDigitals.Presentation.ViewModels.Customers"
+                       Title="{Binding WindowTitle}"
+                       Width="620"
+                       Height="520"
+                       MinWidth="480"
+                       MinHeight="440"
+                       d:DataContext="{d:DesignInstance Type=vm:CustomerEditViewModel, IsDesignTimeCreatable=False}"
+                       mc:Ignorable="d">
+    <controls:DialogWindow.InputBindings>
+        <KeyBinding Command="{Binding SaveCommand}" Gesture="Ctrl+S" />
+    </controls:DialogWindow.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,22,28,8">
+                <TextBlock Margin="0,0,0,18" FontSize="22" FontWeight="SemiBold">
+                    <Run Foreground="{StaticResource TextSecondaryBrush}" Text="Customer ID:" />
+                    <Run Text="{Binding CustomerCode, Mode=OneWay, TargetNullValue='Assigned on save'}" />
+                </TextBlock>
+
+                <Border Margin="0,0,0,16" Style="{StaticResource ErrorBannerStyle}" Visibility="{Binding LoadError, Converter={StaticResource NotNullToVisibility}}">
+                    <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap" />
+                </Border>
+
+                <StackPanel Margin="{StaticResource FormFieldMargin}">
+                    <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Name *" />
+                    <TextBox x:Name="NameBox" AutomationProperties.Name="Customer name" MaxLength="100" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Mobile Number *" />
+                        <TextBox AutomationProperties.Name="Mobile number" MaxLength="16" Tag="10-digit mobile" Text="{Binding MobileNumber, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="{StaticResource FormFieldMargin}">
+                        <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Alternate Mobile" />
+                        <TextBox AutomationProperties.Name="Alternate mobile number" MaxLength="16" Tag="Optional" Text="{Binding AlternateMobileNumber, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Margin="{StaticResource FormFieldMargin}">
+                    <TextBlock Style="{StaticResource FieldLabelTextStyle}" Text="Address" />
+                    <TextBox Height="80"
+                             AutomationProperties.Name="Address"
+                             MaxLength="300"
+                             Style="{StaticResource MultilineTextBoxStyle}"
+                             Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource CaptionTextStyle}"
+                           Text="The mobile number identifies the customer: new jobs entered with this number are linked to this record."
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Style="{StaticResource DialogFooterStyle}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button MinWidth="110" Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="Cancel" />
+                <Button MinWidth="110" Command="{Binding SaveCommand}" Content="_Save" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Save and close (Ctrl+S)" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</controls:DialogWindow>

@@ -1,0 +1,66 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!--
+    Ezer Digitals application package.
+    - Installs for all users into "Program Files\Ezer Digitals" (needs administrator approval once).
+    - The version comes from EzerDigitals.exe, so the installer always matches the app.
+    - Installing a newer version upgrades in place. Shop data in %LocalAppData%\EzerDigitals is never
+      touched by install, upgrade or uninstall.
+    - UpgradeCode must never change: it is how Windows recognises earlier versions to upgrade.
+  -->
+  <Package Name="Ezer Digitals"
+           Manufacturer="Ezer Digitals"
+           Version="!(bind.FileVersion.EzerDigitalsExe)"
+           UpgradeCode="E9AEB6AF-B9CA-464D-80BA-6D7A0ADA72A2"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <SummaryInformation Description="Ezer Digitals – Shop Management &amp; Billing" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Ezer Digitals is already installed. Uninstall it first if you need to go back to this version."
+                  Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(AppIcon)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPCONTACT" Value="Ezer Digitals" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Ezer Digitals" />
+    </StandardDirectory>
+
+    <Feature Id="Application" Title="Ezer Digitals" Level="1">
+      <!-- The main executable has a fixed Id so the package version can be read from it. -->
+      <!-- Start-menu and desktop shortcuts belong to the executable's component (advertised shortcuts). -->
+      <Component Id="MainExecutable" Directory="INSTALLFOLDER">
+        <File Id="EzerDigitalsExe" Source="$(AppPublishDir)EzerDigitals.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut"
+                    Directory="ProgramMenuFolder"
+                    Name="Ezer Digitals"
+                    Description="Shop management and billing"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="AppIcon.ico"
+                    Advertise="yes" />
+          <Shortcut Id="DesktopShortcut"
+                    Directory="DesktopFolder"
+                    Name="Ezer Digitals"
+                    Description="Shop management and billing"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="AppIcon.ico"
+                    Advertise="yes" />
+        </File>
+      </Component>
+
+      <!-- Everything else in the self-contained publish folder (runtime, libraries, appsettings.json). -->
+      <Files Directory="INSTALLFOLDER" Include="$(AppPublishDir)**">
+        <Exclude Files="$(AppPublishDir)EzerDigitals.exe" />
+        <Exclude Files="$(AppPublishDir)**\*.pdb" />
+      </Files>
+    </Feature>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+  </Package>
+</Wix>

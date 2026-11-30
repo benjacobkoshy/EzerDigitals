@@ -1,0 +1,217 @@
+<UserControl x:Class="EzerDigitals.Presentation.Views.Billing.BillingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EzerDigitals.Presentation.Controls"
+             xmlns:vm="clr-namespace:EzerDigitals.Presentation.ViewModels.Billing"
+             d:DataContext="{d:DesignInstance Type=vm:BillingViewModel, IsDesignTimeCreatable=False}"
+             d:DesignHeight="700"
+             d:DesignWidth="1100"
+             mc:Ignorable="d">
+    <UserControl.InputBindings>
+        <KeyBinding Command="{Binding RefreshCommand}" Gesture="F5" />
+    </UserControl.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeader Title="Billing" Subtitle="Bill finished jobs, take payments and print invoices">
+            <StackPanel Orientation="Horizontal">
+                <Button Margin="0,0,8,0"
+                        AutomationProperties.Name="Refresh"
+                        Command="{Binding RefreshCommand}"
+                        Content="&#xE72C;"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTip="Refresh (F5)" />
+                <Button Margin="0,0,8,0" AutomationProperties.Name="Export Invoices" Command="{Binding ExportInvoicesCommand}" ToolTip="Export the invoices matching the current search and filter to CSV">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,8,0" FontSize="13" Style="{StaticResource IconTextStyle}" Text="&#xEDE1;" />
+                        <TextBlock Text="Export Invoices" />
+                    </StackPanel>
+                </Button>
+                <Button AutomationProperties.Name="Export Payments" Command="{Binding ExportPaymentsCommand}" ToolTip="Export every payment received (payments register) to CSV">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Margin="0,0,8,0" FontSize="13" Style="{StaticResource IconTextStyle}" Text="&#xEDE1;" />
+                        <TextBlock Text="Export Payments" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </controls:PageHeader>
+
+        <!-- Mode switch, search and filter -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource SegmentContainerStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Awaiting Billing" GroupName="BillingMode" IsChecked="{Binding IsAwaitingMode}" Style="{StaticResource SegmentButtonStyle}" />
+                    <RadioButton Content="Invoices" GroupName="BillingMode" IsChecked="{Binding IsInvoicesMode}" Style="{StaticResource SegmentButtonStyle}" />
+                </StackPanel>
+            </Border>
+
+            <TextBox Grid.Column="1"
+                     Margin="16,0,0,0"
+                     VerticalAlignment="Center"
+                     AutomationProperties.Name="Search billing"
+                     Style="{StaticResource SearchTextBoxStyle}"
+                     Tag="Search by invoice, job ID, customer or mobile"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+            <ComboBox Grid.Column="3"
+                      MinWidth="170"
+                      VerticalAlignment="Center"
+                      AutomationProperties.Name="Invoice status"
+                      DisplayMemberPath="Label"
+                      ItemsSource="{Binding StatusFilters}"
+                      SelectedItem="{Binding SelectedStatusFilter}"
+                      Visibility="{Binding IsInvoicesMode, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+
+        <Border Grid.Row="2" Padding="0" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <!-- Jobs awaiting billing -->
+                <Grid Visibility="{Binding IsAwaitingMode, Converter={StaticResource BoolToVisibility}}">
+                    <DataGrid controls:DataGridBehaviors.RowDoubleClickCommand="{Binding OpenJobBillingCommand}"
+                              AutomationProperties.Name="Jobs awaiting billing"
+                              BorderThickness="0"
+                              IsReadOnly="True"
+                              ItemsSource="{Binding AwaitingJobs}"
+                              SelectedItem="{Binding SelectedJob}">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Command="{Binding OpenJobBillingCommand}" Header="Create / open bill" Tag="&#xE8C7;" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Width="110" Binding="{Binding JobNumber}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Job ID" />
+                            <DataGridTextColumn Width="190" Binding="{Binding CustomerName}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Customer Name" />
+                            <DataGridTextColumn Width="130" Binding="{Binding MobileNumber, Converter={StaticResource MobileNumberDisplay}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Mobile Number" />
+                            <DataGridTemplateColumn Width="150" Header="Job Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <controls:JobStatusBadge Status="{Binding Status}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Width="*" MinWidth="200" Binding="{Binding ProblemReported}" ElementStyle="{StaticResource GridCellMutedTextStyle}" Header="Reported Problem" />
+                            <DataGridTextColumn Width="120" Binding="{Binding JobDate, StringFormat={}{0:dd-MMM-yyyy}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Date" />
+                            <DataGridTemplateColumn Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button MinWidth="80"
+                                                Padding="10,4"
+                                                MinHeight="28"
+                                                Command="{Binding DataContext.OpenJobBillingCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Content="Bill"
+                                                Style="{StaticResource PrimaryButtonStyle}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Margin="1,44,1,1"
+                            Background="{StaticResource SurfaceBrush}"
+                            Visibility="{Binding AwaitingJobs.Count, Converter={StaticResource ZeroToVisibility}, FallbackValue=Collapsed}">
+                        <controls:EmptyState Title="Nothing waiting to be billed"
+                                             IconGlyph="&#xE73E;"
+                                             Message="Jobs appear here when their status is Ready, Completed or Closed and they have no generated bill yet." />
+                    </Border>
+                </Grid>
+
+                <!-- Invoices -->
+                <Grid Visibility="{Binding IsInvoicesMode, Converter={StaticResource BoolToVisibility}}">
+                    <DataGrid controls:DataGridBehaviors.RowDoubleClickCommand="{Binding OpenInvoiceCommand}"
+                              AutomationProperties.Name="Invoices"
+                              BorderThickness="0"
+                              IsReadOnly="True"
+                              ItemsSource="{Binding Invoices}"
+                              SelectedItem="{Binding SelectedInvoice}">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Command="{Binding OpenInvoiceCommand}" Header="Open bill" Tag="&#xE8A7;" />
+                                <MenuItem Command="{Binding OpenInvoiceCommand}" Header="Record payment…" Tag="&#xE8C7;" />
+                                <MenuItem Command="{Binding PreviewInvoiceCommand}" Header="Preview invoice" Tag="&#xE8FF;" />
+                                <MenuItem Command="{Binding PrintInvoiceCommand}" Header="Print invoice" Tag="&#xE749;" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Width="160" Binding="{Binding InvoiceNumber, TargetNullValue='— (draft)'}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Invoice No" />
+                            <DataGridTemplateColumn Width="110" Header="Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource InvoiceStatusBadgeStyle}">
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextOnAccentBrush}" Text="{Binding Status, Converter={StaticResource EnumDisplay}}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Width="110" Binding="{Binding JobNumber}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Job ID" />
+                            <DataGridTextColumn Width="*" MinWidth="180" Binding="{Binding CustomerName}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Customer Name" />
+                            <DataGridTextColumn Width="130" Binding="{Binding MobileNumber, Converter={StaticResource MobileNumberDisplay}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Mobile Number" />
+                            <DataGridTextColumn Width="120" Binding="{Binding InvoiceDate, StringFormat={}{0:dd-MMM-yyyy}}" ElementStyle="{StaticResource GridCellTextStyle}" Header="Date" />
+                            <DataGridTextColumn Width="140" Binding="{Binding GrandTotal, StringFormat=C}" ElementStyle="{StaticResource GridCellNumberStyle}" Header="Amount" />
+                            <DataGridTextColumn Width="120" Binding="{Binding AmountPaid, StringFormat=C}" ElementStyle="{StaticResource GridCellNumberStyle}" Header="Paid" />
+                            <DataGridTextColumn Width="120" Binding="{Binding BalanceDue, Mode=OneWay, StringFormat=C}" ElementStyle="{StaticResource GridCellNumberStyle}" Header="Balance" />
+                            <DataGridTemplateColumn Width="130" Header="Payment">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource PaymentStatusBadgeStyle}">
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextOnAccentBrush}" Text="{Binding PaymentStatus, Converter={StaticResource EnumDisplay}}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Margin="1,44,1,1"
+                            Background="{StaticResource SurfaceBrush}"
+                            Visibility="{Binding Invoices.Count, Converter={StaticResource ZeroToVisibility}, FallbackValue=Collapsed}">
+                        <controls:EmptyState Title="No invoices found"
+                                             IconGlyph="&#xE8C7;"
+                                             Message="Bills you save as drafts or generate from the Awaiting Billing list appear here." />
+                    </Border>
+                </Grid>
+
+                <Border Margin="1,44,1,1"
+                        Background="{StaticResource SurfaceBrush}"
+                        Visibility="{Binding ErrorMessage, Converter={StaticResource NotNullToVisibility}}">
+                    <controls:EmptyState Title="Something went wrong" IconGlyph="&#xE783;" Message="{Binding ErrorMessage}">
+                        <Button Command="{Binding RefreshCommand}" Content="Try again" />
+                    </controls:EmptyState>
+                </Border>
+
+                <Border Margin="0,52,0,0"
+                        Padding="14,6"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Background="{StaticResource SurfaceRaisedBrush}"
+                        BorderBrush="{StaticResource BorderStrongBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="Loading…" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0" Visibility="{Binding IsInvoicesMode, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="{Binding PageSummary}" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Margin="0,0,8,0" Command="{Binding PreviousPageCommand}" Content="‹ Previous" />
+                <Button Command="{Binding NextPageCommand}" Content="Next ›" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

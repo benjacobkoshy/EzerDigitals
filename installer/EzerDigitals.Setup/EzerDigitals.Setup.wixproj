@@ -1,0 +1,21 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!--
+    The Setup.exe that staff run. It shows the install wizard and installs the MSI built by
+    EzerDigitals.Setup.Msi. Build through ../build-installer.ps1.
+  -->
+  <PropertyGroup>
+    <OutputType>Bundle</OutputType>
+    <OutputName>EzerDigitals-Setup</OutputName>
+    <DefineConstants>AppIcon=$(AppIconPath)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Bal.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EzerDigitals.Setup.Msi\EzerDigitals.Setup.Msi.wixproj" />
+  </ItemGroup>
+
+</Project>

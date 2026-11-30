@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:billingViews="clr-namespace:EzerDigitals.Presentation.Views.Billing"
+                    xmlns:billingVm="clr-namespace:EzerDigitals.Presentation.ViewModels.Billing"
+                    xmlns:customerViews="clr-namespace:EzerDigitals.Presentation.Views.Customers"
+                    xmlns:customerVm="clr-namespace:EzerDigitals.Presentation.ViewModels.Customers"
+                    xmlns:dashboardViews="clr-namespace:EzerDigitals.Presentation.Views.Dashboard"
+                    xmlns:dashboardVm="clr-namespace:EzerDigitals.Presentation.ViewModels.Dashboard"
+                    xmlns:jobViews="clr-namespace:EzerDigitals.Presentation.Views.Jobs"
+                    xmlns:jobVm="clr-namespace:EzerDigitals.Presentation.ViewModels.Jobs"
+                    xmlns:settingsViews="clr-namespace:EzerDigitals.Presentation.Views.Settings"
+                    xmlns:settingsVm="clr-namespace:EzerDigitals.Presentation.ViewModels.Settings">
+
+    <!--
+        Maps each page view model to its view (view-model-first navigation). When the shell's
+        ContentControl displays a view model, WPF picks the matching template here.
+        Add one entry per new page.
+    -->
+    <DataTemplate DataType="{x:Type dashboardVm:DashboardViewModel}">
+        <dashboardViews:DashboardView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type jobVm:TechnicianJobListViewModel}">
+        <jobViews:TechnicianJobListView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type billingVm:BillingViewModel}">
+        <billingViews:BillingView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type customerVm:CustomerViewModel}">
+        <customerViews:CustomerView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type settingsVm:SettingsViewModel}">
+        <settingsViews:SettingsView />
+    </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,4 @@
+# Test-specific analyzer settings.
+[*.cs]
+# Test names use the Method_Scenario_ExpectedResult convention.
+dotnet_diagnostic.CA1707.severity = none

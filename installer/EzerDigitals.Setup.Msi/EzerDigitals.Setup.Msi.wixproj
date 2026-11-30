@@ -1,0 +1,14 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!--
+    The Windows Installer package (.msi). It installs the self-contained published app into
+    Program Files with Start-menu and desktop shortcuts. It is wrapped by EzerDigitals.Setup (Setup.exe).
+    Build through ../build-installer.ps1, which publishes the app first.
+  -->
+  <PropertyGroup>
+    <OutputName>EzerDigitals</OutputName>
+    <DefineConstants>AppPublishDir=$(AppPublishDir);AppIcon=$(AppIconPath)</DefineConstants>
+    <SuppressValidation>false</SuppressValidation>
+  </PropertyGroup>
+
+</Project>
