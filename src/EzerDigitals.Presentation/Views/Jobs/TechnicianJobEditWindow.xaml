@@ -21,6 +21,7 @@
 
     <controls:DialogWindow.InputBindings>
         <KeyBinding Command="{Binding SaveCommand}" Gesture="Ctrl+S" />
+        <KeyBinding Command="{Binding PrintCommand}" Gesture="Ctrl+P" />
     </controls:DialogWindow.InputBindings>
 
     <Grid>
@@ -300,6 +301,12 @@
                     <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="Saving…" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button MinWidth="110" Margin="0,0,10,0" AutomationProperties.Name="Print job card" Command="{Binding PrintCommand}" ToolTip="Save any changes and preview the job card for printing (Ctrl+P)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0" Style="{StaticResource IconTextStyle}" Text="&#xE749;" />
+                            <TextBlock Text="Print" />
+                        </StackPanel>
+                    </Button>
                     <Button MinWidth="110" Margin="0,0,10,0" Command="{Binding SaveCommand}" Content="_Save" ToolTip="Save and keep editing (Ctrl+S)" />
                     <Button MinWidth="110" Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="Cancel" IsCancel="False" ToolTip="Close without saving (Esc)" />
                     <Button MinWidth="110" Command="{Binding SubmitCommand}" Content="Su_bmit" Style="{StaticResource PrimaryButtonStyle}" ToolTip="Save and close" />

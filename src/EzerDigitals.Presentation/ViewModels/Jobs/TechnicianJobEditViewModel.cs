@@ -18,6 +18,7 @@ namespace EzerDigitals.Presentation.ViewModels.Jobs;
 /// <list type="bullet">
 /// <item><b>Save</b>: validates and saves, and keeps the window open.</item>
 /// <item><b>Submit</b>: validates, saves and closes the window.</item>
+/// <item><b>Print</b>: saves any changes, then opens the job card preview, which prints it.</item>
 /// <item><b>Cancel</b>: closes, asking first if there are unsaved changes.</item>
 /// </list>
 /// </summary>
@@ -31,6 +32,8 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
 
     private readonly TechnicianJobService _jobService;
     private readonly CustomerService _customerService;
+    private readonly ShopSettingsService _shopSettingsService;
+    private readonly IWindowService _windowService;
     private readonly IDialogService _dialogService;
     private readonly ILogger<TechnicianJobEditViewModel> _logger;
     private readonly Debouncer _customerLookup = new(TimeSpan.FromMilliseconds(400));
@@ -41,11 +44,15 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
     public TechnicianJobEditViewModel(
         TechnicianJobService jobService,
         CustomerService customerService,
+        ShopSettingsService shopSettingsService,
+        IWindowService windowService,
         IDialogService dialogService,
         ILogger<TechnicianJobEditViewModel> logger)
     {
         _jobService = jobService;
         _customerService = customerService;
+        _shopSettingsService = shopSettingsService;
+        _windowService = windowService;
         _dialogService = dialogService;
         _logger = logger;
 
@@ -123,15 +130,15 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
     public partial string? CustomerHint { get; private set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SubmitCommand), nameof(AddPartCommand), nameof(RemovePartCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SubmitCommand), nameof(PrintCommand), nameof(AddPartCommand), nameof(RemovePartCommand))]
     public partial bool IsLoading { get; private set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SubmitCommand), nameof(AddPartCommand), nameof(RemovePartCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SubmitCommand), nameof(PrintCommand), nameof(AddPartCommand), nameof(RemovePartCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SubmitCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SubmitCommand), nameof(PrintCommand))]
     public partial string? LoadError { get; private set; }
 
     [ObservableProperty]
@@ -193,10 +200,47 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
     private bool CanEdit() => !IsBusy && !IsLoading && LoadError is null;
 
     [RelayCommand(CanExecute = nameof(CanEdit))]
-    private Task SaveAsync(CancellationToken cancellationToken) => PersistAsync(closeWhenDone: false, cancellationToken);
+    private async Task SaveAsync(CancellationToken cancellationToken) => await PersistAsync(closeWhenDone: false, cancellationToken);
 
     [RelayCommand(CanExecute = nameof(CanEdit))]
-    private Task SubmitAsync(CancellationToken cancellationToken) => PersistAsync(closeWhenDone: true, cancellationToken);
+    private async Task SubmitAsync(CancellationToken cancellationToken) => await PersistAsync(closeWhenDone: true, cancellationToken);
+
+    /// <summary>
+    /// Opens the job card preview, ready to print. Unsaved changes are saved first, so a new job has its number and the paper
+    /// always matches the stored job.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private async Task PrintAsync(CancellationToken cancellationToken)
+    {
+        if ((IsNewJob || IsDirty) && !await PersistAsync(closeWhenDone: false, cancellationToken))
+        {
+            return;
+        }
+
+        if (JobId is not { } jobId)
+        {
+            return;
+        }
+
+        try
+        {
+            var job = await _jobService.GetJobAsync(jobId, cancellationToken);
+            var shop = await _shopSettingsService.GetAsync(cancellationToken);
+            _windowService.ShowJobCardPreview(job, shop);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (BusinessRuleException ex)
+        {
+            _dialogService.ShowWarning(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            LogPreviewFailed(ex, JobNumber ?? "(new)");
+            _dialogService.ShowError("The job card could not be opened. Please try again. The details have been recorded in the application log.");
+        }
+    }
 
     [RelayCommand]
     private void Cancel() => CloseRequested?.Invoke(this, new DialogCloseRequestedEventArgs(force: false));
@@ -233,7 +277,8 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
         }
     }
 
-    private async Task PersistAsync(bool closeWhenDone, CancellationToken cancellationToken)
+    /// <summary>Validates and saves. Returns true if the job was saved.</summary>
+    private async Task<bool> PersistAsync(bool closeWhenDone, CancellationToken cancellationToken)
     {
         _showAllErrors = true;
         var request = BuildRequest();
@@ -241,7 +286,7 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
         if (errors.Count > 0)
         {
             _dialogService.ShowWarning(new ValidationException(errors).Message, "Check the job details");
-            return;
+            return false;
         }
 
         IsBusy = true;
@@ -255,12 +300,13 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
             if (closeWhenDone)
             {
                 CloseRequested?.Invoke(this, new DialogCloseRequestedEventArgs(force: true));
-                return;
+                return true;
             }
 
             // Reload so that new parts get their ids and the form shows exactly what was stored.
             Apply(await _jobService.GetJobAsync(result.Id, cancellationToken));
             ShowStatus(result.WasCreated ? $"Job {result.JobNumber} created." : $"Job {result.JobNumber} saved.");
+            return true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -283,6 +329,8 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
         {
             IsBusy = false;
         }
+
+        return false;
     }
 
     private SaveJobRequest BuildRequest() => new()
@@ -487,6 +535,9 @@ public sealed partial class TechnicianJobEditViewModel : ViewModelBase, IDialogV
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Saving job {JobNumber} failed")]
     private partial void LogSaveFailed(Exception exception, string jobNumber);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Preparing job card {JobNumber} failed")]
+    private partial void LogPreviewFailed(Exception exception, string jobNumber);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Customer lookup by mobile number failed")]
     private partial void LogLookupFailed(Exception exception);

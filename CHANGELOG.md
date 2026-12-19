@@ -4,6 +4,12 @@ All notable changes to Ezer Digitals are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Job card printing:** a **Print** button (Ctrl+P) in the job window opens a preview of an A4 job
+  card for the customer, ready to print. Unsaved changes are saved first.
+
 ## [1.0.0] - 2026-11-29
 
 First release.

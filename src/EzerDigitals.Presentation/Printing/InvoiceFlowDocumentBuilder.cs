@@ -1,9 +1,8 @@
 using System.Windows;
 using System.Windows.Documents;
-using System.Windows.Markup;
-using System.Windows.Media;
 using EzerDigitals.Core.DTOs;
 using EzerDigitals.Core.Validation;
+using static EzerDigitals.Presentation.Printing.DocumentLayout;
 
 namespace EzerDigitals.Presentation.Printing;
 
@@ -13,35 +12,11 @@ namespace EzerDigitals.Presentation.Printing;
 /// </summary>
 public static class InvoiceFlowDocumentBuilder
 {
-    /// <summary>A4 at 96 DPI.</summary>
-    public const double A4Width = 793.7;
-
-    public const double A4Height = 1122.5;
-
-    private static readonly Brush Ink = Frozen(Color.FromRgb(0x1F, 0x29, 0x37));
-    private static readonly Brush Muted = Frozen(Color.FromRgb(0x6B, 0x72, 0x80));
-    private static readonly Brush Rule = Frozen(Color.FromRgb(0xD1, 0xD5, 0xDB));
-    private static readonly Brush HeaderFill = Frozen(Color.FromRgb(0xF1, 0xF4, 0xF9));
-    private static readonly Brush Accent = Frozen(Color.FromRgb(0x1D, 0x4F, 0xB8));
-    private static readonly Brush Danger = Frozen(Color.FromRgb(0xC5, 0x30, 0x30));
-
     public static FlowDocument Build(InvoiceDocument invoice)
     {
         ArgumentNullException.ThrowIfNull(invoice);
 
-        var document = new FlowDocument
-        {
-            PageWidth = A4Width,
-            PageHeight = A4Height,
-            PagePadding = new Thickness(48),
-            ColumnWidth = double.PositiveInfinity,
-            FontFamily = new FontFamily("Segoe UI"),
-            FontSize = 12.5,
-            Foreground = Ink,
-            Background = Brushes.White,
-            Language = XmlLanguage.GetLanguage(Formatting.India.IetfLanguageTag),
-            TextAlignment = TextAlignment.Left,
-        };
+        var document = NewA4Document();
 
         document.Blocks.Add(BuildHeader(invoice));
         document.Blocks.Add(HorizontalRule(12));
@@ -63,14 +38,7 @@ public static class InvoiceFlowDocumentBuilder
         var shop = invoice.Shop;
         var table = NewTable(Star(1.4), Star(1));
 
-        var left = new TableCell();
-        left.Blocks.Add(new Paragraph(new Run(shop.ShopName)) { FontSize = 24, FontWeight = FontWeights.Bold, Foreground = Accent, Margin = new Thickness(0) });
-        var details = new Paragraph { Foreground = Muted, Margin = new Thickness(0, 4, 0, 0), LineHeight = 18 };
-        AddLine(details, shop.Address);
-        AddLine(details, string.IsNullOrWhiteSpace(shop.Phone) ? null : "Phone: " + shop.Phone);
-        AddLine(details, string.IsNullOrWhiteSpace(shop.Email) ? null : "Email: " + shop.Email);
-        AddLine(details, string.IsNullOrWhiteSpace(shop.Gstin) ? null : "GSTIN: " + shop.Gstin, bold: true);
-        left.Blocks.Add(details);
+        var left = ShopCell(shop);
 
         var right = new TableCell { TextAlignment = TextAlignment.Right };
         var title = invoice.IsDraft
@@ -217,94 +185,5 @@ public static class InvoiceFlowDocumentBuilder
         row.Cells.Add(new TableCell(new Paragraph(new Run(value)) { Margin = new Thickness(6, 4, 6, 4) }) { TextAlignment = TextAlignment.Right });
         table.RowGroups[0].Rows.Add(row);
         return row;
-    }
-
-    private static GridLength Star(double weight) => new(weight, GridUnitType.Star);
-
-    private static Table NewTable(params GridLength[] columns)
-    {
-        var table = new Table { CellSpacing = 0, Margin = new Thickness(0) };
-        foreach (var width in columns)
-        {
-            table.Columns.Add(new TableColumn { Width = width });
-        }
-
-        table.RowGroups.Add(new TableRowGroup());
-        return table;
-    }
-
-    private static TableCell HeaderCell(string text, TextAlignment alignment = TextAlignment.Left) =>
-        new(new Paragraph(new Run(text)) { Margin = new Thickness(6, 7, 6, 7) })
-        {
-            TextAlignment = alignment,
-            BorderBrush = Rule,
-            BorderThickness = new Thickness(0, 1, 0, 1),
-        };
-
-    private static TableCell BodyCell(string text, TextAlignment alignment = TextAlignment.Left, Brush? foreground = null)
-    {
-        var paragraph = new Paragraph(new Run(text)) { Margin = new Thickness(6, 6, 6, 6) };
-        if (foreground is not null)
-        {
-            paragraph.Foreground = foreground;
-        }
-
-        return new TableCell(paragraph)
-        {
-            TextAlignment = alignment,
-            BorderBrush = Rule,
-            BorderThickness = new Thickness(0, 0, 0, 1),
-        };
-    }
-
-    private static Paragraph SectionLabel(string text) =>
-        new(new Run(text)) { Foreground = Muted, FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
-
-    private static Paragraph HorizontalRule(double bottomMargin) =>
-        new() { BorderBrush = Rule, BorderThickness = new Thickness(0, 0, 0, 1), Margin = new Thickness(0, 10, 0, bottomMargin), FontSize = 1 };
-
-    private static void AddLine(Paragraph paragraph, string? text, bool bold = false, bool muted = false)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        if (paragraph.Inlines.Count > 0)
-        {
-            paragraph.Inlines.Add(new LineBreak());
-        }
-
-        var run = new Run(text);
-        if (bold)
-        {
-            run.FontWeight = FontWeights.SemiBold;
-            run.Foreground = Ink;
-        }
-
-        if (muted)
-        {
-            run.Foreground = Muted;
-        }
-
-        paragraph.Inlines.Add(run);
-    }
-
-    private static void AddLabelled(Paragraph paragraph, string label, string value)
-    {
-        if (paragraph.Inlines.Count > 0)
-        {
-            paragraph.Inlines.Add(new LineBreak());
-        }
-
-        paragraph.Inlines.Add(new Run(label) { Foreground = Muted });
-        paragraph.Inlines.Add(new Run(value) { FontWeight = FontWeights.SemiBold });
-    }
-
-    private static SolidColorBrush Frozen(Color color)
-    {
-        var brush = new SolidColorBrush(color);
-        brush.Freeze();
-        return brush;
     }
 }

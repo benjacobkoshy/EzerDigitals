@@ -53,6 +53,16 @@ public sealed class WindowService(IViewModelFactory viewModelFactory) : IWindowS
         ShowModal(new InvoicePreviewWindow { DataContext = viewModel });
     }
 
+    public void ShowJobCardPreview(JobDetails job, ShopProfile shop)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        ArgumentNullException.ThrowIfNull(shop);
+
+        var viewModel = viewModelFactory.Create<JobCardPreviewViewModel>();
+        viewModel.Load(job, shop);
+        ShowModal(new JobCardPreviewWindow { DataContext = viewModel });
+    }
+
     private static void ShowModal(Window window)
     {
         var application = Application.Current;

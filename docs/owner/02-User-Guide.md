@@ -98,6 +98,17 @@ Open the job by double-clicking it in the list. Then:
 Click **Save** or **Submit** to keep your changes. **Cancel** closes the window without saving. If
 there are unsaved changes, it asks you first.
 
+### Printing a job card for the customer
+Open the job and click **Print** (or press **Ctrl+P**). A preview of the job card opens. Check it, then
+click **Print** in the preview and choose the printer. Any unsaved changes are saved first, so a new
+job gets its number before it is printed.
+
+- The job card is A4 and shows the shop details, job number, date and status, the customer, the device,
+  Problem Reported, **Service Notes**, the parts with their prices, and space for both signatures.
+- The customer will read the Service Notes, so check them before printing.
+- To save a PDF instead, choose **Microsoft Print to PDF** as the printer.
+- A job card is not a bill. To charge the customer, generate a bill (section 4).
+
 ### Finding jobs
 - **Search** by job number, customer name or mobile number.
 - **Filter by status** with the status chips above the list. You can select several at once.

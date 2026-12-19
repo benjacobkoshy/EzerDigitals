@@ -97,6 +97,7 @@ internal static class AppHostFactory
         services.AddTransient<CustomerViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<TechnicianJobEditViewModel>();
+        services.AddTransient<JobCardPreviewViewModel>();
         services.AddTransient<JobBillingViewModel>();
         services.AddTransient<InvoicePreviewViewModel>();
         services.AddTransient<CustomerEditViewModel>();

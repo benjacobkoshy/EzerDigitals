@@ -15,4 +15,6 @@ public interface IWindowService
     bool ShowCustomerEditor(int? customerId);
 
     void ShowInvoicePreview(InvoiceDocument invoice);
+
+    void ShowJobCardPreview(JobDetails job, ShopProfile shop);
 }

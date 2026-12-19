@@ -411,6 +411,7 @@ and amounts.
 | Dashboard | `Views/Dashboard/DashboardView` | `DashboardViewModel` | Cards, status breakdown, recent jobs |
 | Technician Jobs | `Views/Jobs/TechnicianJobListView` | `TechnicianJobListViewModel` | Search, status chips (`StatusFilterOption`), paging, export |
 | Job editor | `Views/Jobs/TechnicianJobEditWindow` | `TechnicianJobEditViewModel` + `JobPartRowViewModel` | Parts are an `ItemsControl` of TextBox rows, not a DataGrid, so the cells always look editable. A new row focuses Part Name (`FocusOnLoad` bound to `IsNewRow`). Save keeps the window open; Submit saves and closes. |
+| Job card preview | `Views/Jobs/JobCardPreviewWindow` | `JobCardPreviewViewModel` | Opened by Print in the job editor; shows the FlowDocument and prints it |
 | Billing | `Views/Billing/BillingView` | `BillingViewModel` | Two modes, *Awaiting Billing* and *Invoices* (`IsInvoicesMode`), payment-status filters, two exports |
 | Job billing | `Views/Billing/JobBillingWindow` | `JobBillingViewModel` + `FeeRowViewModel` | Draft editing with live totals. Once issued, the middle column switches to the **Payments** panel. |
 | Invoice preview | `Views/Billing/InvoicePreviewWindow` | `InvoicePreviewViewModel` | Shows the FlowDocument and prints it |
@@ -434,6 +435,9 @@ Icons* / *Segoe MDL2 Assets* fonts (for example `&#xE710;` for Add). They are no
 - `Printing/InvoiceFlowDocumentBuilder` turns an `InvoiceDocument` DTO into an A4 `FlowDocument`.
   It includes the shop header, "TAX INVOICE" (when a GSTIN is set) or "INVOICE", a red "DRAFT – NOT
   A VALID INVOICE" title for previews, the lines table, totals, amount in words and the signatory.
+- `Printing/JobCardFlowDocumentBuilder` does the same for a job card, from `JobDetails` and `ShopProfile`.
+  Printing from the job editor saves unsaved changes first.
+- `Printing/DocumentLayout` holds the page setup, colours and table helpers both documents share.
 - Table columns are **star-sized only**, because FlowDocument tables lay out badly with fixed widths.
 - `PrintService` prints with `PrintDialog`. "Microsoft Print to PDF" gives PDFs.
 
